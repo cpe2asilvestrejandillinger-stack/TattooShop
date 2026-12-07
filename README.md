@@ -1,4 +1,4 @@
-﻿# AirWizard Tattoo
+# AirWizard Tattoo
 
 AirWizard Tattoo is a website for a tattoo studio. Visitors can explore tattoo work, browse available flash designs, learn about tattoo placement, and get a starting price estimate. Customers can create an account, request an appointment, and message the studio. The studio admin can review requests, manage flash designs, update booking status, and chat with customers.
 
@@ -36,31 +36,31 @@ Price estimates are for guidance. The admin provides the final quote. A booking 
 
 ```text
 TattooShop/
-├── public/                         # Static files served as-is, including the 3D model
-├── src/
-│   ├── assets/                     # Artist, portfolio, and social media images
-│   ├── components/
-│   │   ├── common/                 # Shared gallery and lightbox pieces
-│   │   ├── forms/                  # Booking, sign-in, and modal forms
-│   │   ├── CustomerAdminChat.jsx   # Customer and admin messages
-│   │   ├── ConversationPanel.jsx   # Admin conversation view
-│   │   ├── PerspectiveTunnelIntro.jsx # Intro animation
-│   │   └── TattooPainChart.jsx     # Interactive 3D placement guide
-│   ├── data/siteData.js            # Portfolio content used by the homepage
-│   ├── lib/                        # Supabase client and appointment field names
-│   ├── pages/
-│   │   ├── public/                 # Public homepage and its styles
-│   │   └── admin/                  # Admin booking and design management
-│   ├── utils/                      # Date, message, and database data helpers
-│   ├── App.jsx                     # Main app state and feature coordination
-│   ├── index.css                   # Global styles
-│   └── main.jsx                    # Starts the React app
-├── supabase/schema.sql             # Database tables, rules, and setup functions
-├── docs/PROJECT_GUIDE.md           # Longer feature and database guide
-├── index.html                      # Browser page template
-├── package.json                    # Dependencies and project commands
-├── vite.config.js                  # Vite and Tailwind setup
-└── vercel.json                     # Vercel deployment settings
++-- public/                         # Static files served as-is, including the 3D model
++-- src/
+�   +-- assets/                     # Artist, portfolio, and social media images
+�   +-- components/
+�   �   +-- common/                 # Shared gallery and lightbox pieces
+�   �   +-- forms/                  # Booking, sign-in, and modal forms
+�   �   +-- CustomerAdminChat.jsx   # Customer and admin messages
+�   �   +-- ConversationPanel.jsx   # Admin conversation view
+�   �   +-- PerspectiveTunnelIntro.jsx # Intro animation
+�   �   +-- TattooPainChart.jsx     # Interactive 3D placement guide
+�   +-- data/siteData.js            # Portfolio content used by the homepage
+�   +-- lib/                        # Supabase client and appointment field names
+�   +-- pages/
+�   �   +-- public/                 # Public homepage and its styles
+�   �   +-- admin/                  # Admin booking and design management
+�   +-- utils/                      # Date, message, and database data helpers
+�   +-- App.jsx                     # Main app state and feature coordination
+�   +-- index.css                   # Global styles
+�   +-- main.jsx                    # Starts the React app
++-- supabase/schema.sql             # Database tables, rules, and setup functions
++-- docs/PROJECT_GUIDE.md           # Longer feature and database guide
++-- index.html                      # Browser page template
++-- package.json                    # Dependencies and project commands
++-- vite.config.js                  # Vite and Tailwind setup
++-- vercel.json                     # Vercel deployment settings
 ```
 
 ### How the main parts fit together
@@ -89,12 +89,13 @@ The website currently uses one main homepage rather than separate page URLs. Boo
    npm install
    ```
 
-3. Create a `.env.local` file in the project root with your Supabase project values:
+3. Copy `.env.example` to `.env` and add your Supabase project values to `.env`:
 
-   ```env
-   VITE_SUPABASE_URL=https://your-project.supabase.co
-   VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
+   ```powershell
+   Copy-Item .env.example .env
    ```
+
+   Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env`. Keep `.env` private; `.env.example` contains variable names only.
 
 4. In the Supabase dashboard, open the SQL Editor and run `supabase/schema.sql`.
 5. Start the development server:
