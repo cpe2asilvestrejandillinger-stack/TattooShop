@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { supabase } from './lib/supabase'
 import { APPOINTMENT_SELECT } from './lib/appointmentFields'
 import HomePage from './pages/public/HomePage'
+import AboutPage from './pages/public/AboutPage'
 import { toAppointment, toCurrentUser } from './utils/appointmentMappers'
 
 const AppModals = lazy(() => import('./components/forms/AppModals'))
@@ -29,6 +30,7 @@ async function fetchUnavailableDates() {
 
 
 export default function App() {
+  const [currentPath, setCurrentPath] = useState(() => window.location.pathname)
   const [authUser, setAuthUser] = useState(null)
   const [currentUser, setCurrentUser] = useState(null)
   const [appointments, setAppointments] = useState([])
@@ -75,7 +77,8 @@ export default function App() {
   const [bookTime, setBookTime] = useState('');
   const [bookNotes, setBookNotes] = useState('');
   const [bookImageFile, setBookImageFile] = useState(null);
-  const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [bookingSuccess] = useState(false);
+  const [bookingFlashMessage, setBookingFlashMessage] = useState(null);
 
   // Price Estimator state
   const [estStyle, setEstStyle] = useState(3000);
@@ -88,6 +91,27 @@ export default function App() {
 
   const hasOpenModal = Boolean(authModal || isAdminModalOpen || isBookingOpen || selectedImage || isCustomerConversationsOpen);
   const hasOpenModalContent = Boolean(authModal || isAdminModalOpen || isBookingOpen || selectedImage);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const updatePath = () => setCurrentPath(window.location.pathname)
+      if (document.startViewTransition) document.startViewTransition(updatePath)
+      else updatePath()
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  const navigateToAbout = (event) => {
+    if (event && (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return
+    event?.preventDefault()
+    const updatePath = () => {
+      window.history.pushState(null, '', '/about')
+      setCurrentPath('/about')
+    }
+    if (document.startViewTransition) document.startViewTransition(updatePath)
+    else updatePath()
+  }
   useEffect(() => {
     if (!hasOpenModal) return undefined;
     const previousBodyOverflow = document.body.style.overflow;
@@ -627,17 +651,11 @@ export default function App() {
       if (bookingFlashId) setBookingFlashId(null)
       setAppointments((currentAppointments) => [...currentAppointments, toAppointment(data)])
       fetchUnavailableDates().then(setUnavailableDates).catch((error) => setAvailabilityError(`Booking submitted, but availability could not refresh: ${error.message}`))
-      setBookingSuccess(true)
-      window.setTimeout(() => {
-        setBookingSuccess(false)
-        setIsBookingOpen(false)
-        setBookNotes('')
-        setBookPlacement('')
-        setBookLocation('')
-        setBookAddress('')
-        setBookImageFile(null)
-        setBookTime('')
-      }, 2000)
+      setBookingFlashMessage("Booking request submitted! We will confirm your preferred date and time shortly.")
+      closeBookingModal()
+      window.history.pushState({ bookingFlash: true }, "", "/#home")
+      setCurrentPath("/")
+      document.getElementById("home")?.scrollIntoView({ behavior: "smooth" })
     } catch (error) {
       setBookingError(error.message || 'Could not submit this booking.')
     } finally {
@@ -731,8 +749,16 @@ export default function App() {
   const modalProps = { unreadConversationIds, markConversationRead, unavailableDates, availabilityLoading, availabilityError, authModal, setAuthModal, closeAuthModal, authEmail, setAuthEmail, authPassword, setAuthPassword, authName, setAuthName, authError, authMessage, authLoading, handleAuthSubmit, handlePasswordReset, handleGoogleSignIn, isBookingOpen, setIsBookingOpen, bookingLocationStep, setBookingLocationStep, closeBookingModal, bookingSuccess, bookName, setBookName, bookPhone, setBookPhone, bookStyle, setBookStyle, bookSize, setBookSize, bookPlacement, setBookPlacement, bookLocation, setBookLocation, bookAddress, setBookAddress, bookDate, setBookDate, bookTime, setBookTime, bookImageFile, setBookImageFile, handleReferenceImageChange, bookNotes, setBookNotes, bookingError, setBookingError, bookingSubmitting, handleBookingSubmit, isAdminModalOpen, setIsAdminModalOpen, currentUser, adminSearch, setAdminSearch, adminStatusFilter, setAdminStatusFilter, appointmentError, appointments, viewAppointmentReference, updateAppointmentStatus, flashDesigns, flashError, flashSubmitting, handleFlashSubmit, deleteFlashDesign, toggleFlashAvailability, selectedImage, setSelectedImage }
 
   return (
+    currentPath.replace(/\/+$/, '') === '/about' ? <AboutPage /> : (
     <>
+      {bookingFlashMessage && (
+        <div role="status" style={{ position: "fixed", top: "1rem", left: "50%", transform: "translateX(-50%)", zIndex: 1200, display: "flex", alignItems: "center", gap: "1rem", maxWidth: "min(92vw, 42rem)", padding: "1rem 1.25rem", border: "1px solid #fbbf24", borderRadius: "0.75rem", background: "#17171d", color: "#fbbf24", boxShadow: "0 8px 28px rgb(0 0 0 / 40%)" }}>
+          <span>{bookingFlashMessage}</span>
+          <button type="button" onClick={() => setBookingFlashMessage(null)} aria-label="Dismiss booking confirmation" style={{ border: 0, background: "transparent", color: "inherit", fontSize: "1.25rem", lineHeight: 1, cursor: "pointer" }}>×</button>
+        </div>
+      )}
       <HomePage
+        onAboutClick={navigateToAbout}
         currentUser={currentUser}
         hasUnreadConversation={Boolean(currentUser && unreadConversationIds.includes(currentUser.id))}
         hasProfileUpdates={currentUser?.role === 'admin' && appointments.some((appointment) => appointment.status === 'pending')}
@@ -764,5 +790,6 @@ export default function App() {
         </Suspense>
       )}
     </>
+    )
   )
 }

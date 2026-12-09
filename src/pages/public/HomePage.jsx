@@ -28,7 +28,7 @@ const ESTIMATOR_PLACEMENTS = [
   { name: 'Ribs / Neck', price: 1500 },
 ]
 
-export default function HomePage({ currentUser, hasProfileUpdates = false, hasUnreadConversation = false, openBooking, openBookingWithEstimate, openConversations, handleLogout, setAuthModal, setIsAdminModalOpen, setSelectedImage, estStyle, setEstStyle, estSize, setEstSize, estPlacement, setEstPlacement, flashDesigns = [], flashLoaded = false, onClaimFlash }) {
+export default function HomePage({ currentUser, hasProfileUpdates = false, hasUnreadConversation = false, openBooking, openBookingWithEstimate, openConversations, handleLogout, setAuthModal, setIsAdminModalOpen, setSelectedImage, estStyle, setEstStyle, estSize, setEstSize, estPlacement, setEstPlacement, flashDesigns = [], flashLoaded = false, onClaimFlash, onAboutClick }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isMobileMenuMounted, setIsMobileMenuMounted] = useState(false)
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
@@ -268,6 +268,7 @@ export default function HomePage({ currentUser, hasProfileUpdates = false, hasUn
           <a href="#flash" className={activeNavId === 'flash' ? 'home-page__nav-link is-active' : 'home-page__nav-link'} onClick={(event) => selectNavSection('flash', event)}>1/1 Flash</a>
           <a href="#location" className={activeNavId === 'location' ? 'home-page__nav-link is-active' : 'home-page__nav-link'} onClick={(event) => selectNavSection('location', event)}>Location</a>
           <a href="#contact" className={activeNavId === 'contact' ? 'home-page__nav-link is-active' : 'home-page__nav-link'} onClick={(event) => selectNavSection('contact', event)}>Contact</a>
+          <a href="/about" className="home-page__nav-link" onClick={onAboutClick}>About</a>
         </div>
 
         <div className="home-page__nav-actions">
@@ -432,6 +433,7 @@ export default function HomePage({ currentUser, hasProfileUpdates = false, hasUn
             <a href="#flash" className={activeNavId === 'flash' ? 'is-active' : ''} onClick={(event) => { selectNavSection('flash', event); setIsMobileMenuOpen(false) }}>1/1 Flash</a>
             <a href="#location" className={activeNavId === 'location' ? 'is-active' : ''} onClick={(event) => { selectNavSection('location', event); setIsMobileMenuOpen(false) }}>Location</a>
             <a href="#contact" className={activeNavId === 'contact' ? 'is-active' : ''} onClick={(event) => { selectNavSection('contact', event); setIsMobileMenuOpen(false) }}>Contact</a>
+            <a href="/about" onClick={(event) => { onAboutClick?.(event); setIsMobileMenuOpen(false) }}>About</a>
             {!currentUser && (
               <div className="mobile-nav-auth">
                 <button type="button" onClick={() => { setAuthModal('login'); setIsMobileMenuOpen(false) }}>Log In</button>
